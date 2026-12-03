@@ -1,0 +1,28 @@
+# Mantem a demo com vendas no mes atual (o dashboard mostra "vendas no mes" e "receita do mes").
+# Precisa dos secrets SYRE_EMAIL e SYRE_SENHA (conta admin da demo) e, se a API mudar de endereco,
+# da variavel SYRE_API_URL. Sem os secrets, o script sai sem fazer nada.
+name: Vendas da demo
+
+on:
+  schedule:
+    - cron: '17 12 1,15 * *' # dia 1 e dia 15, 09:17 em Brasilia
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vendas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Registra vendas ficticias no mes atual
+        run: node scripts/vendas-do-mes.mjs
+        env:
+          SYRE_API_URL: ${{ vars.SYRE_API_URL || 'https://syre-7jt3.onrender.com' }}
+          SYRE_EMAIL: ${{ secrets.SYRE_EMAIL }}
+          SYRE_SENHA: ${{ secrets.SYRE_SENHA }}
